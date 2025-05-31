@@ -16,7 +16,8 @@ def get_client():
     api_key = os.getenv("BINANCE_API_KEY")
     api_secret = os.getenv("BINANCE_API_SECRET")
     api_url = os.getenv("BINANCE_API_URL") or "https://api.binance.com/api"
-    client = Client(api_key, api_secret, api_url)
+    client = Client(api_key, api_secret)
+    client.API_URL = api_url
     return client
 
 def execute_trade(signal_data: dict):
