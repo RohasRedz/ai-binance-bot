@@ -4,20 +4,16 @@ import os
 import datetime
 import csv
 from binance.client import Client
-
 # Load environment variables
-api_key = os.environ["BINANCE_API_KEY"]
-api_secret = os.environ["BINANCE_API_SECRET"]
 dry_run = os.getenv("DRY_RUN", "true").lower() == "true"
 investment_per_trade = float(os.getenv("INVESTMENT_PER_TRADE", "1000"))
 
 # Initialize Binance client
 def get_client():
-    api_key = os.getenv("BINANCE_API_KEY")
-    api_secret = os.getenv("BINANCE_API_SECRET")
-    api_url = os.getenv("BINANCE_API_URL") or "https://api.binance.com/api"
-    client = Client(api_key, api_secret)
-    client.API_URL = api_url
+    api_key = os.getenv("BINANCE_TEST_API_KEY")
+    api_secret = os.getenv("BINANCE_TEST_API_SECRET")
+    
+    client = Client(api_key, api_secret, testnet=dry_run)
     return client
 
 def execute_trade(signal_data: dict):
