@@ -4,7 +4,7 @@ import os
 import pandas as pd
 from binance.client import Client
 from strategy import generate_trade_signal
-from trade_executor import execute_trade
+from trade_executor import execute_trade, get_wallet_summary
 from alert import send_discord_alert
 
 # Load Binance credentials from environment
@@ -12,6 +12,7 @@ client = Client(
     api_key=os.environ["BINANCE_API_KEY"],
     api_secret=os.environ["BINANCE_API_SECRET"]
 )
+client.API_URL = os.environ['BINANCE_API_URL'] if 'BINANCE_API_URL' in os.environ else "https://testnet.binance.vision/api"
 
 # Load strategy settings from environment
 coins = os.getenv("COINS", "BTCUSDT,ETHUSDT").split(",")
@@ -54,6 +55,8 @@ def run_bot():
                 f"• Reason(s): {' | '.join(signal_data['reasons'])}\n"
                 f"🕒 Mode: {'DRY RUN' if dry_run else 'LIVE'}"
             )
+
+            wallet_info = get_wallet_summary()
             send_discord_alert(message)
 
             # Execute trade

@@ -55,3 +55,14 @@ def log_trade(timestamp, coin, signal, amount_usdt, signal_data, dry_run=True):
             signal_data["rsi"], signal_data["macd"]["macd"], signal_data["sentiment"],
             signal_data["volume_spike"], "DRY_RUN" if dry_run else "LIVE"
         ])
+        
+def get_wallet_summary(assets=["USDT", "BTC", "ETH", "BNB"]):
+    summary = []
+    try:
+        for asset in assets:
+            bal = client.get_asset_balance(asset=asset)
+            if bal and (float(bal['free']) > 0 or float(bal['locked']) > 0):
+                summary.append(f"{asset}: {bal['free']} free / {bal['locked']} locked")
+    except Exception as e:
+        summary.append(f"[⚠️ Wallet Error] {e}")
+    return "\n".join(summary)
