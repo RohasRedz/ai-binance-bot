@@ -1,0 +1,17 @@
+# Ignore environment-specific config
+.env
+log.csv
+
+# Ignore compiled files
+__pycache__/
+*.py[cod]
+
+# Ignore virtual environment folder (if named venv)
+venv/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore Jupyter notebook checkpoints if you use notebooks
+.ipynb_checkpoints/
