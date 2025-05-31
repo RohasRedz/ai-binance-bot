@@ -41,6 +41,7 @@ def run_bot():
             for reason in signal_data["reasons"]:
                 print(f" - {reason}")
 
+            wallet_info = get_wallet_summary()
             # Discord Alert
             message = (
                 f"📢 **{coin} Signal: {signal_data['signal']}**\n"
