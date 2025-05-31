@@ -12,7 +12,12 @@ dry_run = os.getenv("DRY_RUN", "true").lower() == "true"
 investment_per_trade = float(os.getenv("INVESTMENT_PER_TRADE", "1000"))
 
 # Initialize Binance client
-client = Client(api_key, api_secret)
+def get_client():
+    api_key = os.getenv("BINANCE_API_KEY")
+    api_secret = os.getenv("BINANCE_API_SECRET")
+    client = Client(api_key, api_secret)
+    client.API_URL = "https://testnet.binance.vision/api"
+    return client
 
 def execute_trade(signal_data: dict):
     coin = signal_data["coin"]
@@ -30,12 +35,12 @@ def execute_trade(signal_data: dict):
 
     try:
         if signal == "BUY":
-            order = client.order_market_buy(symbol=coin, quoteOrderQty=investment_per_trade)
+            order = get_client().order_market_buy(symbol=coin, quoteOrderQty=investment_per_trade)
         elif signal == "SELL":
             asset = coin.replace("USDT", "")
-            balance = client.get_asset_balance(asset=asset)
+            balance = get_client().get_asset_balance(asset=asset)
             if balance and float(balance["free"]) > 0:
-                order = client.order_market_sell(symbol=coin, quantity=float(balance["free"]))
+                order = get_client().order_market_sell(symbol=coin, quantity=float(balance["free"]))
             else:
                 print(f"[❌] Not enough balance to sell {coin}")
                 return
@@ -60,7 +65,7 @@ def get_wallet_summary(assets=["USDT", "BTC", "ETH", "BNB"]):
     summary = []
     try:
         for asset in assets:
-            bal = client.get_asset_balance(asset=asset)
+            bal = get_client().get_asset_balance(asset=asset)
             if bal and (float(bal['free']) > 0 or float(bal['locked']) > 0):
                 summary.append(f"{asset}: {bal['free']} free / {bal['locked']} locked")
     except Exception as e:

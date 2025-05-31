@@ -4,15 +4,11 @@ import os
 import pandas as pd
 from binance.client import Client
 from strategy import generate_trade_signal
-from trade_executor import execute_trade, get_wallet_summary
+from trade_executor import execute_trade, get_client, get_wallet_summary
 from alert import send_discord_alert
 
 # Load Binance credentials from environment
-client = Client(
-    api_key=os.environ["BINANCE_API_KEY"],
-    api_secret=os.environ["BINANCE_API_SECRET"]
-)
-client.API_URL = os.environ['BINANCE_API_URL'] if 'BINANCE_API_URL' in os.environ else "https://testnet.binance.vision/api"
+client = get_client()
 
 # Load strategy settings from environment
 coins = os.getenv("COINS", "BTCUSDT,ETHUSDT").split(",")
