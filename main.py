@@ -50,9 +50,9 @@ def run_bot():
                 f"• Volume Spike: {signal_data['volume_spike']}\n"
                 f"• Reason(s): {' | '.join(signal_data['reasons'])}\n"
                 f"🕒 Mode: {'DRY RUN' if dry_run else 'LIVE'}"
+                f"💼 **Wallet Summary**\n{wallet_info}"
             )
 
-            wallet_info = get_wallet_summary()
             send_discord_alert(message)
 
             # Execute trade
