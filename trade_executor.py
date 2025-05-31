@@ -15,8 +15,8 @@ investment_per_trade = float(os.getenv("INVESTMENT_PER_TRADE", "1000"))
 def get_client():
     api_key = os.getenv("BINANCE_API_KEY")
     api_secret = os.getenv("BINANCE_API_SECRET")
-    client = Client(api_key, api_secret)
-    client.API_URL = "https://testnet.binance.vision/api"
+    api_url = os.getenv("BINANCE_API_URL") or "https://api.binance.com/api"
+    client = Client(api_key, api_secret, api_url)
     return client
 
 def execute_trade(signal_data: dict):
