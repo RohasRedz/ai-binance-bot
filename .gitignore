@@ -1,6 +1,7 @@
 # Ignore environment-specific config
 .env
 log.csv
+training_data.csv
 
 # Ignore compiled files
 __pycache__/

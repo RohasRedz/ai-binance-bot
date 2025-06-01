@@ -1,14 +1,14 @@
-# strategy.py
-
 import os
 import pandas as pd
+import joblib
 from indicators import calculate_rsi, calculate_macd, detect_volume_spike, prepare_data
 from sentiment import get_sentiment_score
 
-# Read strategy constants from environment
-RSI_OVERBOUGHT = float(os.getenv("RSI_OVERBOUGHT", "70"))
-RSI_OVERSOLD = float(os.getenv("RSI_OVERSOLD", "30"))
-VOLUME_MULTIPLIER = float(os.getenv("VOLUME_MULTIPLIER", "1.5"))
+# Load decision tree model once
+model = joblib.load("model.pkl")
+
+# Features the model expects
+FEATURES = ["rsi", "macd", "macd_signal", "volume_spike", "sentiment"]
 
 def generate_trade_signal(df: pd.DataFrame, coin: str, config: dict) -> dict:
     df = prepare_data(df)
@@ -16,29 +16,28 @@ def generate_trade_signal(df: pd.DataFrame, coin: str, config: dict) -> dict:
     # Technical indicators
     rsi = calculate_rsi(df)
     macd = calculate_macd(df)
-    volume_spike = detect_volume_spike(df, VOLUME_MULTIPLIER)
+    volume_spike = detect_volume_spike(df, config.get("volume_multiplier", 1.5))
 
-    # Sentiment score (from Reddit)
+    # Sentiment (Reddit + Coindesk)
     sentiment = get_sentiment_score(coin)
 
-    # Decision logic
-    signal = "HOLD"
-    reasons = []
+    # Prepare input row for model
+    try:
+        input_row = pd.DataFrame([{
+            "rsi": rsi,
+            "macd": macd["macd"],
+            "macd_signal": macd["signal"],
+            "volume_spike": int(volume_spike),
+            "sentiment": sentiment,
+        }])
 
-    if rsi < RSI_OVERSOLD and macd["macd"] > macd["signal"] and sentiment > 0.2:
-        signal = "BUY"
-        reasons.append("RSI oversold")
-        reasons.append("MACD bullish crossover")
-        reasons.append("Positive sentiment")
+        # Predict using decision tree model
+        signal = model.predict(input_row)[0]
+        reasons = [f"AI Model: Decision Tree classified as {signal}"]
 
-    elif rsi > RSI_OVERBOUGHT and macd["macd"] < macd["signal"] and sentiment < -0.2:
-        signal = "SELL"
-        reasons.append("RSI overbought")
-        reasons.append("MACD bearish crossover")
-        reasons.append("Negative sentiment")
-
-    else:
-        reasons.append("Conditions not strong enough for BUY or SELL")
+    except Exception as e:
+        signal = "HOLD"
+        reasons = [f"[❌ AI Prediction Error] {e}"]
 
     if volume_spike:
         reasons.append("Volume spike detected")
