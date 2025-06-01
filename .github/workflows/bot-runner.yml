@@ -1,4 +1,4 @@
-name: Binance Bot Runner
+name: Binance Bot Runner Test
 
 on:
   schedule:
