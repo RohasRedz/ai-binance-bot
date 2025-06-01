@@ -1,5 +1,6 @@
 # sentiment.py (Gemini + Reddit using env vars)
 
+from email import feedparser
 import os
 import re
 from dotenv import load_dotenv
@@ -20,39 +21,49 @@ reddit = praw.Reddit(
     user_agent="binance-bot"
 )
 
+def fetch_coindesk_headlines(coin, limit=5):
+    rss_url = "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    feed = feedparser.parse(rss_url)
+    headlines = []
+
+    for entry in feed.entries:
+        title = entry.title
+        summary = entry.summary
+        if coin.lower() in title.lower() or coin.lower() in summary.lower():
+            headlines.append(f"[NEWS] {title} - {summary}")
+        if len(headlines) >= limit:
+            break
+
+    return headlines
+
 def fetch_reddit_posts(coin, limit=10):
     subreddit = reddit.subreddit("CryptoCurrency")
     posts = subreddit.search(coin, limit=limit, sort="new")
-    return [post.title + " " + post.selftext for post in posts]
+    return [f"[REDDIT] {post.title} {post.selftext}" for post in posts]
 
 def analyze_sentiment_gemini(coin, texts):
     combined_text = "\n".join(texts[:10])
     prompt = f"""
-You are a crypto analyst. Analyze the following Reddit posts about {coin}:
+You are a crypto trading analyst.
+
+Below are a mix of Reddit user posts and recent news headlines about {coin}. Your task is to evaluate the overall market sentiment about {coin} based on both social opinion and news events.
+
+Based on your analysis, return a single sentiment score between -1 (strongly bearish) and +1 (strongly bullish).
+
+Strictly output just the number, no explanation.
 
 {combined_text}
-
-Return only a sentiment score between -1 (bearish) to +1 (bullish).
-Strictly output a single number. No explanation. No labels. Example: 0.4 or -0.8
 """
-
     try:
         response = model.generate_content(prompt)
-        score_text = response.text.strip()
-
-        # Extract only the float value from the output
-        match = re.search(r"-?\d+\.\d+", score_text)
-        if match:
-            score = float(match.group())
-            return round(score, 2)
-        else:
-            print(f"[❌ Gemini Parsing Error for {coin}] Could not extract float from:\n{score_text}")
-            return 0.0
-
+        return round(float(response.text.strip()), 2)
     except Exception as e:
         print(f"[❌ Gemini Error for {coin}] {e}")
         return 0.0
 
 def get_sentiment_score(coin):
     reddit_posts = fetch_reddit_posts(coin)
-    return analyze_sentiment_gemini(coin, reddit_posts)
+    news_headlines = fetch_coindesk_headlines(coin)
+    all_posts = reddit_posts + news_headlines
+    return analyze_sentiment_gemini(coin, all_posts)
+
