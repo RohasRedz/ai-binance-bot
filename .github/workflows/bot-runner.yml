@@ -1,0 +1,36 @@
+name: Binance Bot Runner
+
+on:
+  schedule:
+    - cron: "0 * * * *"  # Every hour (UTC)
+  workflow_dispatch:      # Allow manual trigger
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    env:
+      BINANCE_TEST_API_KEY: ${{ secrets.BINANCE_TEST_API_KEY }}
+      BINANCE_TEST_API_SECRET: ${{ secrets.BINANCE_TEST_API_SECRET }}
+      BINANCE_API_URL: ${{ secrets.BINANCE_API_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      INVESTMENT_PER_TRADE: "1000"
+      DRY_RUN: "true"
+
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: 📦 Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: 🚀 Run bot
+        run: python main.py
