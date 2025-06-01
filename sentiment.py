@@ -6,7 +6,7 @@ import re
 from dotenv import load_dotenv
 import google.generativeai as genai
 import praw
-
+import requests
 # Load .env variables
 load_dotenv()
 
@@ -35,6 +35,15 @@ def fetch_coindesk_headlines(coin, limit=5):
             break
 
     return headlines
+
+def get_fear_and_greed_index() -> float:
+    try:
+        response = requests.get("https://api.alternative.me/fng/")
+        data = response.json()
+        score = float(data["data"][0]["value"])
+        return score
+    except Exception as e:
+        print(f"[⚠️ Fear & Greed API Error] {e}")
 
 def fetch_reddit_posts(coin, limit=10):
     subreddit = reddit.subreddit("CryptoCurrency")
