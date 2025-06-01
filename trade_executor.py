@@ -54,7 +54,8 @@ def log_trade(timestamp, coin, signal, amount_usdt, signal_data, dry_run=True):
         writer = csv.writer(file)
         writer.writerow([
             timestamp, coin, signal, amount_usdt,
-            signal_data["rsi"], signal_data["macd"]["macd"], signal_data["sentiment"],
+            signal_data["multi_rsi"].get("1h"),
+            signal_data["macd"]["macd"], signal_data["sentiment"],
             signal_data["volume_spike"], "DRY_RUN" if dry_run else "LIVE"
         ])
         
