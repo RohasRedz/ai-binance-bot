@@ -1,6 +1,6 @@
 # sentiment.py (Gemini + Reddit using env vars)
 
-from email import feedparser
+import feedparser 
 import os
 import re
 from dotenv import load_dotenv
