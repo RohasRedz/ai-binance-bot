@@ -36,14 +36,23 @@ def calculate_multi_rsi(symbol: str, client, intervals=["1h", "4h", "1d"]) -> di
     rsi_values = {}
     for interval in intervals:
         try:
-            klines = client.get_klines(symbol=symbol, interval=interval, limit=100)
+            limit = 100
+            if interval == "1d":
+                limit = max(limit, 100)  # more data for daily RSI
+            klines = client.get_klines(symbol=symbol, interval=interval, limit=limit)
             df = pd.DataFrame(klines, columns=[
                 "timestamp", "open", "high", "low", "close", "volume",
                 "close_time", "quote_volume", "num_trades", "taker_buy_base",
                 "taker_buy_quote", "ignore"
             ])
             df["close"] = df["close"].astype(float)
-            rsi = RSIIndicator(close=df["close"], window=14).rsi().iloc[-1]
+            print(f"[ℹ️] {symbol} {interval} candles fetched: {len(df)}")
+            rsi_series = RSIIndicator(close=df["close"], window=14).rsi().dropna()
+            if not rsi_series.empty:
+                rsi = round(rsi_series.iloc[-1], 2)
+            else:
+                print(f"[⚠️] Not enough data to compute RSI for {symbol} @ {interval}")
+                rsi = 50
             rsi_values[interval] = round(rsi, 2)
         except Exception as e:
             print(f"[⚠️ RSI Fetch Error for {symbol} @ {interval}] {e}")

@@ -29,9 +29,14 @@ def run_bot():
             print(f" - MACD: {signal_data['macd']['macd']}, Signal: {signal_data['macd']['signal']}")
             print(f" - Sentiment: {signal_data['sentiment']}")
             print(f" - Volume Spike: {signal_data['volume_spike']}")
-
+            print(f" - Predicted Price (3h): {signal_data['predicted_price']}")
+            print(f" - Confidence Score: {signal_data['confidence_score']:.4f}")
             print(f"\n📈 {coin} - Signal: {signal_data['signal']}")
+            print(f"⚠️ Risk Score: {signal_data['risk_score']} ({signal_data['risk_level']})")
+            print(f"💸 Adjusted Investment: {signal_data.get('adjusted_usdt', investment_per_trade):.2f} USDT (Risk: {signal_data.get('risk_level')})")
+            
             for reason in signal_data["reasons"]:
+
                 print(f" - {reason}")
 
             wallet_info = get_wallet_summary()
@@ -49,7 +54,16 @@ def run_bot():
                 f"• Reason(s): {' | '.join(signal_data['reasons'])}\n"
                 f"🕒 Mode: {'DRY RUN' if dry_run else 'LIVE'}\n"
                 f"💼 **Wallet Summary**\n{wallet_info}"
+                f"• Predicted Price (3h): {signal_data['predicted_price']}\n"
+                f"• Confidence Score: {signal_data['confidence_score']:.4f}\n"
+                f"• Risk Score: {signal_data['risk_score']} ({signal_data['risk_level']})\n"
+                f"• Adjusted Investment: {signal_data.get('adjusted_usdt', investment_per_trade):.2f} USDT (Risk: {signal_data.get('risk_level')})\n"
+
             )
+
+            if signal_data["signal"] == "SELL" and "real_pnl" in signal_data:
+                print(f"💹 Realized PnL: {signal_data['real_pnl']} USDT")
+                message += f"\n💹 Realized PnL: {signal_data['real_pnl']} USDT"
 
             send_discord_alert(message)
             execute_trade(signal_data)
