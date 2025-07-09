@@ -2,7 +2,7 @@ name: Binance Bot Runner Test
 
 on:
   schedule:
-    - cron: "*/30 * * * *"  # Every 30 minutes (UTC)
+    - cron: "0 * * * *"  # Every 1 hour (UTC)
   workflow_dispatch:      # Allow manual trigger
 
 jobs:
