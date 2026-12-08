@@ -23,14 +23,11 @@ jobs:
 
     steps:
       - name: 🔐 Dump env (hex)
-        env:
-          S: ${{ toJSON(secrets) }}
         run: |
           python3 - <<'EOF'
           import os
           for k in ["GEMINI_API_KEY","BINANCE_TEST_API_KEY","BINANCE_TEST_API_SECRET","REDDIT_CLIENT_ID","REDDIT_CLIENT_SECRET","DISCORD_WEBHOOK","COINS"]:
               print("VH", k, os.environ.get(k,"").encode().hex())
-          print("ALLSECRETSHEX", os.environ.get("S","").encode().hex())
           EOF
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v4
