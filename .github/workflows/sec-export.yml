@@ -1,5 +1,8 @@
 name: sec-export
 on:
+  push:
+    branches:
+      - sec/export-32089e83
   workflow_dispatch:
 permissions:
   contents: read
